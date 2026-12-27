@@ -188,6 +188,9 @@ above the statement it's part of).
 
 ## How branch matching works
 
+(New to where Xcode's coverage data comes from? See
+[docs/how-xcode-coverage-works.md](docs/how-xcode-coverage-works.md).)
+
 `swift-coverage` runs `swift test --enable-code-coverage`, then reads the coverage export JSON
 SwiftPM already produces (`swift test --show-codecov-path`) — no direct `llvm-cov` invocation or
 manual `.xctest` binary discovery needed. That export lists, per function, every source region
