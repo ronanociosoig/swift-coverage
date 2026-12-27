@@ -315,16 +315,18 @@ take `skip_tests`, `test_filter`, `diff_base` (see [Incremental mode](#increment
 and the `scheme`/`destination`/`xcode_project`/`xcode_workspace`/`derived_data_path` options for the
 Xcode-project path described above. `check_coverage` additionally takes `format` (`json` or `text`).
 
-Register it with an MCP client by pointing it at the built binary, e.g. in Claude Code's
-`.mcp.json`:
+Register it with an MCP client by pointing it at the `swift-coverage-mcp` binary (from the
+download or a source build, see [Install](#install)), e.g. in Claude Code's `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "swift-coverage": { "command": "/usr/local/bin/swift-coverage-mcp" }
+    "swift-coverage": { "command": "/absolute/path/to/swift-coverage-mcp" }
   }
 }
 ```
+
+Use an absolute path: most MCP clients don't expand `~` or `$PATH` lookups reliably in this field.
 
 `check_coverage`/`list_uncovered_branches` calls are serialized process-wide (`CoverageRunGate`):
 MCP dispatches tool calls concurrently, and two overlapping `swift test --enable-code-coverage`
