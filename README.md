@@ -34,13 +34,58 @@ Built with [SwiftSyntax](https://github.com/swiftlang/swift-syntax),
 
 ## Install
 
+### Option 1: download the prebuilt binary (macOS, Apple Silicon)
+
+Each [GitHub release](https://github.com/ronanociosoig/swift-coverage/releases) has an archive
+containing `swift-coverage`, `swift-coverage-mcp` and the license, plus a SHA-256 checksum file.
+
 ```sh
-git clone <this repo>
+VERSION=0.1.0
+BASE=https://github.com/ronanociosoig/swift-coverage/releases/download/$VERSION
+curl -L -O $BASE/swift-coverage-$VERSION-macos-arm64.tar.gz
+curl -L -O $BASE/swift-coverage-$VERSION-macos-arm64.tar.gz.sha256
+
+# Verify the download before running it. This should print "OK".
+shasum -a 256 -c swift-coverage-$VERSION-macos-arm64.tar.gz.sha256
+
+tar -xzf swift-coverage-$VERSION-macos-arm64.tar.gz
+./swift-coverage --version
+```
+
+Notes:
+
+- The binary is **arm64 only**. On an Intel Mac or a Linux runner, build from source (Option 2).
+- It is **not signed or notarized**. Downloading with `curl` (as above, and in CI) doesn't trigger
+  Gatekeeper. If you download it in a browser instead, macOS may block it; clear the quarantine
+  flag with `xattr -d com.apple.quarantine swift-coverage swift-coverage-mcp`.
+- Pin `VERSION` in CI so every run uses the same build.
+
+### Option 2: build from source
+
+```sh
+git clone https://github.com/ronanociosoig/swift-coverage.git
 cd swift-coverage
 swift build -c release
-cp .build/release/swift-coverage /usr/local/bin/
-cp .build/release/swift-coverage-mcp /usr/local/bin/   # only if you want the MCP server too
 ```
+
+The binaries are in `.build/release/` (`swift-coverage`, and `swift-coverage-mcp` for the MCP
+server). The first build compiles SwiftSyntax and takes a few minutes.
+
+### Putting it on your `PATH`
+
+Rather than copying into a system directory like `/usr/local/bin` (which usually needs `sudo`, and
+whose contents are mostly package-manager symlinks), link the binary from a user-owned directory so
+rebuilding or re-downloading updates it in place:
+
+```sh
+mkdir -p ~/.local/bin
+ln -sf "$PWD/swift-coverage" ~/.local/bin/swift-coverage          # downloaded binary, from its folder
+# or, for a source build, from the repo root:
+ln -sf "$PWD/.build/release/swift-coverage" ~/.local/bin/swift-coverage
+```
+
+Make sure `~/.local/bin` is on your `PATH`. For a team or CI, prefer calling the pinned binary by
+its path instead of installing it machine-wide.
 
 ## Usage
 
