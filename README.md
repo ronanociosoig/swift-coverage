@@ -40,7 +40,7 @@ Each [GitHub release](https://github.com/ronanociosoig/swift-coverage/releases) 
 containing `swift-coverage`, `swift-coverage-mcp` and the license, plus a SHA-256 checksum file.
 
 ```sh
-VERSION=0.1.0
+VERSION=0.2.0
 BASE=https://github.com/ronanociosoig/swift-coverage/releases/download/$VERSION
 curl -L -O $BASE/swift-coverage-$VERSION-macos-arm64.tar.gz
 curl -L -O $BASE/swift-coverage-$VERSION-macos-arm64.tar.gz.sha256
@@ -278,9 +278,25 @@ letting swift-coverage default to `swift test`:
 ```sh
 swift-coverage path/to/YourPackage \
   --scheme YourModuleTests \
-  --destination 'platform=iOS Simulator,name=iPhone 17' \
+  --destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
   --include "Sources/YourModule/**"
 ```
+
+### Choosing the simulator
+
+`--destination` is passed to `xcodebuild` as-is, and `xcodebuild` refuses a destination that matches
+more than one simulator. `name=iPhone 17` alone is ambiguous as soon as several iOS runtimes are
+installed. Three ways to get an unambiguous one:
+
+- **`--destination booted`** uses the iOS simulator that is already booted, with no model or OS
+  version to keep up to date. swift-coverage looks it up with `xcrun simctl` and runs
+  `platform=iOS Simulator,id=<UDID>`. It stops with a clear message if no iOS simulator is booted,
+  or if more than one is (it lists them, so you can pick one with `id=`).
+- **`OS=latest`**, as above, picks the newest installed runtime for the named device.
+- **`id=<UDID>`** names one simulator exactly. List them with `xcrun simctl list devices available`.
+
+In CI there is usually no booted simulator, so use `OS=latest` or `id=` there, or boot one first
+with `xcrun simctl boot <udid>`.
 
 This runs `xcodebuild test -scheme ... -derivedDataPath ...` instead of `swift test`, then
 extracts coverage the same way SwiftPM does under the hood: it locates the raw `Coverage.profdata`

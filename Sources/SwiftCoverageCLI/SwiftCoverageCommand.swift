@@ -59,7 +59,12 @@ struct SwiftCoverageCommand: ParsableCommand {
     )
     var scheme: String?
 
-    @Option(help: "xcodebuild destination, e.g. 'platform=iOS Simulator,name=iPhone 17'. Required with --scheme.")
+    @Option(
+        help: """
+            xcodebuild destination, e.g. 'platform=iOS Simulator,name=iPhone 17,OS=latest'. Required with \
+            --scheme. Pass 'booted' to use the iOS simulator that is already booted.
+            """
+    )
     var destination: String?
 
     @Option(help: "Explicit .xcodeproj path, passed to xcodebuild -project. Omit to let xcodebuild auto-detect.")
@@ -110,7 +115,8 @@ struct SwiftCoverageCommand: ParsableCommand {
             } else if let scheme {
                 guard let destination else {
                     throw SwiftCoverageError.usage(
-                        "--destination is required with --scheme, e.g. 'platform=iOS Simulator,name=iPhone 17'. "
+                        "--destination is required with --scheme, e.g. 'platform=iOS Simulator,name=iPhone 17,OS=latest', "
+                            + "or 'booted' to use the iOS simulator that is already booted. "
                             + "List available simulators with `xcrun simctl list devices available`."
                     )
                 }

@@ -53,7 +53,7 @@ enum ToolDefinitions {
     private static let destinationProperty: Value = .object([
         "type": .string("string"),
         "description": .string(
-            "xcodebuild destination, e.g. 'platform=iOS Simulator,name=iPhone 17'. Required when scheme is set."
+            "xcodebuild destination, e.g. 'platform=iOS Simulator,name=iPhone 17,OS=latest', or 'booted' to use the iOS simulator that is already booted. Required when scheme is set."
         ),
     ])
 

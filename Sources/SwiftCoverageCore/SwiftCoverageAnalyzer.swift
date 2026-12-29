@@ -86,7 +86,7 @@ public struct SwiftCoverageAnalyzer {
         let runner = XcodeCoverageRunner(
             packagePath: packagePath,
             scheme: scheme,
-            destination: destination,
+            destination: try SimulatorDestination.resolve(destination),
             project: project,
             workspace: workspace,
             derivedDataPath: derivedDataPath,
